@@ -183,12 +183,12 @@ public final class Compiler: Identifiable, Sendable {
       .swift64, name: "Swift 6.4", short: "6.4", linux: "ubuntu-24.04",
       // GitHub provides Xcode 27 on its own preview image, not on macos-26.
       // See https://github.com/actions/runner-images/issues/14404
-      mac: .xcode(version: "27.0.0", image: "xcode-27")),
+      mac: .xcode(version: "27.2.0", image: "xcode-27")),
 
-    // https://download.swift.org/development/xcode/swift-DEVELOPMENT-SNAPSHOT-2022-03-22-a/swift-DEVELOPMENT-SNAPSHOT-2022-03-22-a-osx.pkg
+    // Pair the development toolchain with the current stable Apple SDKs.
     Compiler(
       .swiftNightly, name: "Swift Development Nightly", short: "dev",
       linux: "swiftlang/swift:nightly",
-      mac: .toolchain(version: "26.4.0", branch: "development", image: "macos-26")),
+      mac: .toolchain(version: "27.2.0", branch: "development", image: "xcode-27")),
   ]
 }

@@ -125,10 +125,10 @@ struct RepoTests {
     #expect(Compiler.ID.derived(fromToolsVersion: "99.0") == [.swiftLatest])
   }
 
-  /// Swift 6.4 builds with Xcode 27.0, which GitHub provides on its own `xcode-27` runner image.
+  /// Swift 6.4 builds with Xcode 27.2, which GitHub provides on its own `xcode-27` runner image.
   /// The `macos-26` image has no Xcode 27.
   @Test
-  func swift64UsesXcode27OnItsOwnRunnerImage() throws {
+  func swift64UsesXcode272OnItsOwnRunnerImage() throws {
     let compiler = try #require(Compiler.compilers.first { $0.id == .swift64 })
 
     #expect(compiler.name == "Swift 6.4")
@@ -137,7 +137,7 @@ struct RepoTests {
       Issue.record("Expected Swift 6.4 to select an Xcode version.")
       return
     }
-    #expect(version == "27.0.0")
+    #expect(version == "27.2.0")
     #expect(image == "xcode-27")
   }
 

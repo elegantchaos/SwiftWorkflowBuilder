@@ -93,7 +93,7 @@ jobs:
       runner: "xcode-27"
       swift-version: "6.4"
       compiler-id: "swift64"
-      preferred-xcode-version: "27.0"
+      preferred-xcode-version: "27.2"
       setup-mode: "xcode-release"
       operation: "test"
 
@@ -145,7 +145,7 @@ jobs:
       runner: "xcode-27"
       swift-version: "6.4"
       compiler-id: "swift64"
-      preferred-xcode-version: "27.0"
+      preferred-xcode-version: "27.2"
       setup-mode: "xcode-release"
       operation: "test"
 
@@ -173,6 +173,6 @@ jobs:
       runner: "xcode-27"
       swift-version: "6.4"
       compiler-id: "swift64"
-      preferred-xcode-version: "27.0"
+      preferred-xcode-version: "27.2"
       setup-mode: "xcode-release"
       operation: "build"
