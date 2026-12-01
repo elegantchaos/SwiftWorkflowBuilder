@@ -66,6 +66,8 @@ The tool writes three files into `.github/workflows`:
 - `SwiftWorkflowBuilderSwiftJob.yml` for Swift Package Manager jobs on macOS and Linux
 - `SwiftWorkflowBuilderXcodeJob.yml` for simulator-backed Xcode jobs
 
+Xcode jobs list the schemes in the selected workspace. In a workspace named after the package, they prefer `<package>-<platform>`, then `<package>-Package`, then `<package>`. In the implicit package workspace, they try `<package>-Package` and `<package>` in that order. The job fails if none of the expected schemes exists.
+
 Xcode build jobs use a generic simulator destination without selecting or booting a device. Xcode test jobs select and boot an available simulator before running tests.
 
 Test-target source imports are inspected when these files are generated. On supported Swift versions, the Swift helper emits XCTest and Swift Testing commands only for the frameworks the package actually uses; older compilers and unrecognized test infrastructure use one combined `swift test` command.
