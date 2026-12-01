@@ -413,6 +413,8 @@ struct GeneratorTests {
 
     #expect(caller.contains("setup-mode: \"development\""))
     #expect(caller.contains("setup-mode: \"xcode-toolchain\""))
+    #expect(caller.contains("runner: \"xcode-27\""))
+    #expect(caller.contains("xcode-version: \"27.2.0\""))
     #expect(caller.contains("toolchain-branch: \"development\""))
   }
 
