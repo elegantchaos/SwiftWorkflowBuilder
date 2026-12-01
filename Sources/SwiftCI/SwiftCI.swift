@@ -66,6 +66,10 @@ import SwiftWorkflowBuilder
     if repo.header {
       try updateHeader(for: repo, at: url, with: generator)
     }
+
+    for helper in try await LegacyWorkflowCleanup.removeUnusedHelpers(at: url) {
+      print("Removed unused workflow helper \(helper)")
+    }
   }
 
   /// Writes the generated caller and reusable workflows into `.github/workflows`.
