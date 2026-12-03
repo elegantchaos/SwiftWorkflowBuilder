@@ -54,6 +54,7 @@ extension Generator {
 
         jobs:
           run:
+            if: \(runnerCondition(needsDestination: false))
             runs-on: ${{ inputs.runner }}
             steps:
         """
@@ -132,6 +133,7 @@ extension Generator {
 
         jobs:
           run:
+            if: \(runnerCondition(needsDestination: true))
             runs-on: ${{ inputs.runner }}
             steps:
         """
@@ -155,6 +157,16 @@ extension Generator {
 }
 
 extension Generator {
+  /// Allows custom runner input only on protected main pushes. A reusable workflow
+  /// can be called directly, so it must enforce this independently of its caller.
+  fileprivate func runnerCondition(needsDestination: Bool) -> String {
+    let hostedRunners = Platform.platforms
+      .filter { $0.needsDestination == needsDestination }
+      .flatMap { platform in Compiler.compilers.map { platform.hostedRunner(for: $0) } }
+    let allowedLabels = Set(hostedRunners).sorted().map(YAML.quoted).joined(separator: ",")
+    return "${{ (\(Platform.protectedMainPush)) || contains(fromJSON('[\(allowedLabels)]'), inputs.runner) }}"
+  }
+
   /// Generates checkout, diagnostics, and optional xcbeautify installation steps.
   fileprivate func commonJobStepsYAML(xcbeautifyCondition: String? = nil) -> String {
     let installXCBeautify =

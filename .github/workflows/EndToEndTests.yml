@@ -17,7 +17,7 @@ on:
 jobs:
   generated-workflows-current:
     name: Generated workflows are current
-    runs-on: xcode-27
+    runs-on: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -76,7 +76,7 @@ jobs:
     with:
       package: "SwiftWorkflowBuilderEndToEnd"
       platform: "iOS"
-      runner: "xcode-27"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
       preferred-xcode-version: "27.2"
@@ -89,7 +89,7 @@ jobs:
     uses: ./.github/workflows/EndToEndSwiftJob.yml
     with:
       platform: "macOS"
-      runner: "xcode-27"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
       setup-mode: "release"
@@ -102,7 +102,7 @@ jobs:
     with:
       package: "SwiftWorkflowBuilderEndToEnd"
       platform: "tvOS"
-      runner: "xcode-27"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
       preferred-xcode-version: "27.2"
@@ -116,7 +116,7 @@ jobs:
     with:
       package: "SwiftWorkflowBuilderEndToEnd"
       platform: "watchOS"
-      runner: "xcode-27"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
       preferred-xcode-version: "27.2"

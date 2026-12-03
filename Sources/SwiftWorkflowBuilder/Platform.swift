@@ -191,15 +191,34 @@ extension Platform {
     return yaml
   }
 
-  /// Returns the runner image used for a compiler on this platform.
+  /// Repository or organisation variable naming a runner to use for macOS-hosted jobs.
+  static let macOSRunnerVariable = "SWIFT_CI_MACOS_RUNNER"
+
+  /// GitHub condition for jobs allowed to target a custom runner label.
+  static let protectedMainPush =
+    "github.event_name == 'push' && github.ref == 'refs/heads/\(Repo.defaultBranch)' && github.ref_protected"
+
+  /// Returns the runner used for a compiler on this platform.
+  ///
+  /// Protected main pushes can use the configured macOS runner. Pull requests and
+  /// unprotected revisions use the compiler's hosted image.
   fileprivate func runner(for compiler: Compiler) -> String {
+    let image = hostedRunner(for: compiler)
+    if id == .linux {
+      return image
+    }
+
+    return "${{ (\(Self.protectedMainPush) && vars.\(Self.macOSRunnerVariable)) || '\(image)' }}"
+  }
+
+  /// Returns the standard GitHub-hosted image for this platform and compiler.
+  func hostedRunner(for compiler: Compiler) -> String {
     if id == .linux {
       return compiler.linux.hasPrefix("ubuntu-") ? compiler.linux : "ubuntu-24.04"
     }
 
     switch compiler.mac {
-      case .xcode(_, let image), .toolchain(_, _, let image):
-        return image
+      case .xcode(_, let image), .toolchain(_, _, let image): return image
     }
   }
 

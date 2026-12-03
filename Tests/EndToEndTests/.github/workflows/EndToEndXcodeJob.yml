@@ -51,6 +51,7 @@ on:
 
 jobs:
   run:
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected) || contains(fromJSON('["macos-14","macos-15","macos-26","xcode-27"]'), inputs.runner) }}
     runs-on: ${{ inputs.runner }}
     defaults:
       run:
