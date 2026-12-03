@@ -41,6 +41,8 @@ perl -0pi -e '
 ' "$GENERATED_CALLER" "$GENERATED_SWIFT_HELPER" "$GENERATED_XCODE_HELPER"
 
 perl -0pi -e '
+    # Exercise the minimum compiler on Linux. The Apple jobs use the current Xcode image.
+    s/^  (?:iOS|macOS|tvOS|watchOS)-swift62:\n(?:^ {4}[^\n]*\n)*\n?//mg;
     s/SwiftWorkflowBuilderSwiftJob\.yml/EndToEndSwiftJob.yml/g;
     s/SwiftWorkflowBuilderXcodeJob\.yml/EndToEndXcodeJob.yml/g;
     s/^(  [A-Za-z0-9_-]+:\n)(    name:)/$1    needs: generated-workflows-current\n$2/mg;
