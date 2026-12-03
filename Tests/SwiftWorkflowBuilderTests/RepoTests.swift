@@ -58,6 +58,8 @@ struct RepoTests {
     #expect(repo.uploadLogs == false)
     #expect(repo.postSlackNotification == false)
     #expect(repo.firstlast == false)
+    #expect(repo.sequentialMacOSJobs == false)
+    #expect(Settings(from: repo).sequentialMacOSJobs == false)
   }
 
   /// The settings file is `.swift-ci.json` when a package has no settings yet.

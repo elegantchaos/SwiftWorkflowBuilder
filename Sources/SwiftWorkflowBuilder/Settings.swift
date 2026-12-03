@@ -24,6 +24,8 @@ public struct Settings: Codable {
   public let test: Bool?
   /// Optional `firstlast` strategy override.
   public let firstlast: Bool?
+  /// Optional override for running macOS-backed jobs one at a time.
+  public let sequentialMacOSJobs: Bool?
   /// Optional Slack notification override.
   public let postSlackNotification: Bool?
   /// Optional log upload override.
@@ -48,6 +50,7 @@ public struct Settings: Codable {
     self.configurations = repo.configurations
     self.test = repo.testMode.asBool
     self.firstlast = repo.firstlast
+    self.sequentialMacOSJobs = repo.sequentialMacOSJobs
     self.uploadLogs = repo.uploadLogs
     self.header = repo.header
     self.postSlackNotification = repo.postSlackNotification

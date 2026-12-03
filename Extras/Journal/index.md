@@ -10,3 +10,4 @@ This journal records work on the project as it happened.
 - [2026-12-01 Automatic Legacy Workflow Helper Cleanup](2026-12-01-automatic-legacy-workflow-helper-cleanup.md) — Generation removes clean, unreferenced ActionBuilderTool helpers.
 - [2026-12-01 Xcode Workspace Scheme Selection](2026-12-01-xcode-workspace-scheme-selection.md) — Generated Xcode jobs choose a listed scheme or fail during discovery.
 - [2026-12-03 macOS 27 Package CI](2026-12-03-macos-27-package-ci.md) — Apple CI uses macOS 27 and the end-to-end fixture tests Swift 6.2 on Linux.
+- [2026-12-03 Sequential macOS Jobs](2026-12-03-sequential-macos-jobs.md) — Generated Apple jobs run one at a time by default, with config and command-line controls.

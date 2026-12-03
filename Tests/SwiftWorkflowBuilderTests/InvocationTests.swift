@@ -21,6 +21,7 @@ struct InvocationTests {
     #expect(invocation.command == .generate)
     #expect(invocation.packageURL == currentDirectory)
     #expect(invocation.options.isEmpty)
+    #expect(invocation.sequentialMacOSJobs == nil)
   }
 
   /// `generate` with a path targets that package.
@@ -50,6 +51,26 @@ struct InvocationTests {
     #expect(invocation.command == .generate)
     #expect(invocation.packageURL.path == "/other/Package")
     #expect(invocation.options == ["--create-config", "--edit-config"])
+  }
+
+  /// Either flag overrides the configured scheduling mode.
+  @Test(arguments: [true, false])
+  func macOSJobSchedulingFlags(sequential: Bool) throws {
+    let flag = sequential ? "--sequential-macos-jobs" : "--parallel-macos-jobs"
+    let invocation = try Invocation(arguments: ["generate", flag], currentDirectory: currentDirectory)
+
+    #expect(invocation.sequentialMacOSJobs == sequential)
+  }
+
+  /// Both scheduling flags together are ambiguous.
+  @Test
+  func conflictingMacOSJobSchedulingFlagsAreRejected() {
+    #expect(throws: InvocationError.conflictingMacOSJobOptions) {
+      try Invocation(
+        arguments: ["generate", "--sequential-macos-jobs", "--parallel-macos-jobs"],
+        currentDirectory: currentDirectory
+      )
+    }
   }
 
   /// A bare invocation is a usage error.

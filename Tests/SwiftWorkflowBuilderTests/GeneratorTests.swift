@@ -130,6 +130,43 @@ struct GeneratorTests {
     #expect(workflow.contains("steps:") == false)
   }
 
+  /// macOS-backed jobs wait for each other across platforms and compiler versions.
+  @Test
+  func macOSJobsRunSequentiallyByDefault() {
+    let repo = Repo(
+      name: "Example",
+      owner: "Example",
+      platforms: [.linux, .iOS, .macOS, .tvOS, .visionOS, .watchOS],
+      compilers: [.swift62, .swift64]
+    )
+    let workflow = generator.workflow(for: repo)
+    #expect(workflow.contains("  iOS-swift62:\n    name:"))
+    #expect(workflow.contains("  iOS-swift64:\n    needs: iOS-swift62\n    if: ${{ !cancelled() }}\n    name:"))
+    #expect(workflow.contains("  macOS-swift62:\n    needs: iOS-swift64\n    if: ${{ !cancelled() }}\n    name:"))
+    #expect(workflow.contains("  watchOS-swift64:\n    needs: watchOS-swift62\n    if: ${{ !cancelled() }}\n    name:"))
+    #expect(workflow.components(separatedBy: "    needs: ").count == 10)
+    #expect(workflow.contains("  linux-swift62:\n    name: \"Linux (Swift 6.2)\"\n    uses:"))
+    #expect(workflow.contains("  linux-swift64:\n    name: \"Linux (Swift 6.4)\"\n    uses:"))
+  }
+
+  /// Parallel mode keeps all platform and compiler jobs independent.
+  @Test
+  func macOSJobSequencingCanBeDisabled() {
+    let repo = Repo(
+      name: "Example",
+      owner: "Example",
+      platforms: [.iOS, .linux, .macOS],
+      compilers: [.swift62, .swift64],
+      sequentialMacOSJobs: false
+    )
+    let workflow = generator.workflow(for: repo)
+
+    #expect(workflow.contains("    needs:") == false)
+    #expect(workflow.contains("    if:") == false)
+    #expect(workflow.contains("  iOS-swift64:\n    name:"))
+    #expect(workflow.contains("  macOS-swift64:\n    name:"))
+  }
+
   /// Reusable workflows derive presentation from the operation input.
   @Test
   func reusableWorkflowInputContractsMatchCallers() throws {
