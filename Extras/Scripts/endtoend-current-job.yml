@@ -1,6 +1,6 @@
   generated-workflows-current:
     name: Generated workflows are current
-    runs-on: macos-26
+    runs-on: xcode-27
     steps:
       - name: Checkout
         uses: actions/checkout@v6

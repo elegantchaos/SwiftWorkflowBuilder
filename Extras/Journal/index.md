@@ -9,3 +9,4 @@ This journal records work on the project as it happened.
 - [2026-12-01 Xcode 27.2 Workflows](2026-12-01-xcode-27-2-workflows.md) — Swift 6.4 simulator jobs and the Apple nightly use Xcode 27.2. The Swift 5.10 runner and scheme selection need separate follow-up.
 - [2026-12-01 Automatic Legacy Workflow Helper Cleanup](2026-12-01-automatic-legacy-workflow-helper-cleanup.md) — Generation removes clean, unreferenced ActionBuilderTool helpers.
 - [2026-12-01 Xcode Workspace Scheme Selection](2026-12-01-xcode-workspace-scheme-selection.md) — Generated Xcode jobs choose a listed scheme or fail during discovery.
+- [2026-12-03 macOS 27 Package CI](2026-12-03-macos-27-package-ci.md) — Apple CI uses macOS 27 and the end-to-end fixture tests Swift 6.2 on Linux.
