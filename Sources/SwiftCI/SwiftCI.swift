@@ -15,6 +15,7 @@ import SwiftWorkflowBuilder
   /// Usage text printed for an unusable command line.
   static let usage = """
     usage: swift ci generate [<package-path>] [--create-config] [--edit-config] [--reveal-config]
+                             [--sequential-macos-jobs | --parallel-macos-jobs]
 
     Generates GitHub Actions workflows for testing the Swift package at <package-path>
     (default: the current directory).
@@ -35,13 +36,18 @@ import SwiftWorkflowBuilder
 
     switch invocation.command {
       case .generate:
-        try await generate(for: invocation.packageURL, options: invocation.options)
+        try await generate(for: invocation)
     }
   }
 
   /// Builds repository settings, then updates workflow/header files.
-  static func generate(for url: URL, options: Set<String>) async throws {
-    let repo = try await Repo(forPackage: url)
+  static func generate(for invocation: Invocation) async throws {
+    let url = invocation.packageURL
+    let options = invocation.options
+    var repo = try await Repo(forPackage: url)
+    if let sequentialMacOSJobs = invocation.sequentialMacOSJobs {
+      repo.sequentialMacOSJobs = sequentialMacOSJobs
+    }
 
     if options.contains("--create-config") {
       makeSettings(for: repo, at: url)

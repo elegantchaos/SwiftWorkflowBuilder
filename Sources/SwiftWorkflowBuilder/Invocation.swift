@@ -19,6 +19,8 @@ public struct Invocation: Sendable {
   public let packageURL: URL
   /// `--` options, wherever they appeared.
   public let options: Set<String>
+  /// Command-line override for sequencing macOS-backed jobs, if supplied.
+  public let sequentialMacOSJobs: Bool?
 
   /// Parses the arguments that follow the executable path.
   public init(arguments: [String], currentDirectory: URL) throws(InvocationError) {
@@ -30,8 +32,15 @@ public struct Invocation: Sendable {
       throw .unknownCommand(name)
     }
 
+    let options = Set(arguments.filter { $0.starts(with: "--") })
+    switch (options.contains("--sequential-macos-jobs"), options.contains("--parallel-macos-jobs")) {
+      case (true, true): throw .conflictingMacOSJobOptions
+      case (true, false): self.sequentialMacOSJobs = true
+      case (false, true): self.sequentialMacOSJobs = false
+      case (false, false): self.sequentialMacOSJobs = nil
+    }
     self.command = command
-    self.options = Set(arguments.filter { $0.starts(with: "--") })
+    self.options = options
     if positional.count > 1 {
       let path = (positional[1] as NSString).expandingTildeInPath
       self.packageURL = URL(filePath: path, directoryHint: .isDirectory, relativeTo: currentDirectory)
@@ -45,8 +54,12 @@ public struct Invocation: Sendable {
 
 /// Errors describing an unusable command line.
 public enum InvocationError: Error, Equatable, Sendable {
+  /// The command line has no subcommand.
   case missingCommand
+  /// The command line starts with an unsupported subcommand.
   case unknownCommand(String)
+  /// The command line requests both scheduling modes.
+  case conflictingMacOSJobOptions
 }
 
 extension InvocationError {
@@ -55,6 +68,7 @@ extension InvocationError {
     switch self {
       case .missingCommand: "No command given."
       case .unknownCommand(let command): "Unknown command '\(command)'."
+      case .conflictingMacOSJobOptions: "Choose either --sequential-macos-jobs or --parallel-macos-jobs."
     }
   }
 }

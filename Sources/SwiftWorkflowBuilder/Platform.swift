@@ -81,6 +81,11 @@ public final class Platform: Identifiable, Sendable {
   public func yaml(repo: Repo, compilers: [Compiler]) -> String {
     compilers.map { callerJob(repo: repo, compiler: $0) }.joined()
   }
+
+  /// Returns the stable identifier for a caller job.
+  func jobID(with compiler: Compiler) -> String {
+    "\(id)-\(compiler.id)"
+  }
 }
 
 extension Platform {
@@ -112,7 +117,7 @@ extension Platform {
   }
 
   /// Generates one caller job that delegates to a reusable workflow.
-  fileprivate func callerJob(repo: Repo, compiler: Compiler) -> String {
+  func callerJob(repo: Repo, compiler: Compiler, after previousJob: String? = nil) -> String {
     let operation: WorkflowOperation =
       repo.testMode != .build && (!needsDestination || compiler.supportsTesting(on: id))
       ? .test
@@ -124,11 +129,27 @@ extension Platform {
     var yaml =
       """
 
-        \(id)-\(compiler.id):
+        \(jobID(with: compiler)):
+      """
+
+    if let previousJob {
+      yaml.append(
+        """
+
+            needs: \(previousJob)
+            if: ${{ !cancelled() }}
+        """
+      )
+    }
+
+    yaml.append(
+      """
+
           name: \(YAML.quoted(jobName(with: compiler)))
           uses: ./\(helperPath)
           with:
       """
+    )
 
     if needsDestination {
       yaml.append(

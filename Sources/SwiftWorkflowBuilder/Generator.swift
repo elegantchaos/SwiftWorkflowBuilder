@@ -71,8 +71,16 @@ public final class Generator {
       jobs:
       """
 
+    var previousMacOSJob: String?
     for platform in platforms {
-      source.append(platform.yaml(repo: repo, compilers: compilers))
+      if repo.sequentialMacOSJobs && platform.id != .linux {
+        for compiler in compilers {
+          source.append(platform.callerJob(repo: repo, compiler: compiler, after: previousMacOSJob))
+          previousMacOSJob = platform.jobID(with: compiler)
+        }
+      } else {
+        source.append(platform.yaml(repo: repo, compilers: compilers))
+      }
     }
 
     return source

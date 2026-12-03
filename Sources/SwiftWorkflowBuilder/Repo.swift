@@ -17,6 +17,8 @@ public struct Repo: Equatable, Sendable {
   public static let defaultTest = TestMode.auto
   /// Default strategy to run only first and last requested compilers.
   public static let defaultFirstLast = true
+  /// Default strategy to run macOS-backed jobs one at a time.
+  public static let defaultSequentialMacOSJobs = true
   /// Default Slack notification setting.
   public static let defaultPostSlackNotification = false
   /// Default log artifact upload setting.
@@ -44,6 +46,8 @@ public struct Repo: Equatable, Sendable {
   public var testFrameworks: Set<TestFramework>
   /// Whether to run only earliest and latest selected compiler.
   public let firstlast: Bool
+  /// Whether to run macOS-backed jobs one at a time within the workflow.
+  public var sequentialMacOSJobs: Bool
   /// Whether to include Slack notification steps.
   public let postSlackNotification: Bool
   /// Whether to upload `logs/` artifacts.
@@ -58,7 +62,8 @@ public struct Repo: Equatable, Sendable {
     testMode: TestMode = Self.defaultTest, firstlast: Bool = Self.defaultFirstLast,
     testFrameworks: Set<TestFramework> = Set(TestFramework.allCases),
     postSlackNotification: Bool = Self.defaultPostSlackNotification,
-    upload: Bool = Self.defaultUploadLogs, header: Bool = Self.defaultHeader
+    upload: Bool = Self.defaultUploadLogs, header: Bool = Self.defaultHeader,
+    sequentialMacOSJobs: Bool = Self.defaultSequentialMacOSJobs
   ) {
     self.name = name
     self.owner = owner
@@ -69,6 +74,7 @@ public struct Repo: Equatable, Sendable {
     self.testMode = testMode
     self.testFrameworks = testFrameworks
     self.firstlast = firstlast
+    self.sequentialMacOSJobs = sequentialMacOSJobs
     self.postSlackNotification = postSlackNotification
     self.uploadLogs = upload
     self.header = header
@@ -85,6 +91,7 @@ public struct Repo: Equatable, Sendable {
     self.testMode = TestMode(settings?.test)
     self.testFrameworks = Set(TestFramework.allCases)
     self.firstlast = settings?.firstlast ?? Self.defaultFirstLast
+    self.sequentialMacOSJobs = settings?.sequentialMacOSJobs ?? Self.defaultSequentialMacOSJobs
     self.uploadLogs = settings?.uploadLogs ?? Self.defaultUploadLogs
     self.header = settings?.header ?? Self.defaultHeader
     self.postSlackNotification =
