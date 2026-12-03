@@ -57,7 +57,7 @@ import SwiftWorkflowBuilder
 
     let generator = Generator(
       name: "SwiftWorkflowBuilder",
-      version: VersionatorVersion.full,
+      version: VersionatorVersion.string,
       link: "https://github.com/elegantchaos/SwiftWorkflowBuilder"
     )
 
@@ -65,6 +65,10 @@ import SwiftWorkflowBuilder
 
     if repo.header {
       try updateHeader(for: repo, at: url, with: generator)
+    }
+
+    for helper in try await LegacyWorkflowCleanup.removeUnusedHelpers(at: url) {
+      print("Removed unused workflow helper \(helper)")
     }
   }
 

@@ -52,14 +52,27 @@ xcodebuild() {
       [[ "$DEVELOPER_DIR" == *'/Xcode 26 Beta.app/Contents/Developer' ]] || return 99
       echo 'Xcode 26.0'
       ;;
-    '-workspace . -list')
+    '-workspace . -list'|'-workspace Logger.xcworkspace -list')
+      if [[ "$selected_scenario" == workspace_* ]]; then
+        [[ "$2" == Logger.xcworkspace ]] || return 99
+      fi
       [[ "$selected_scenario" != scheme_failure ]] || return 65
+      if [[ "$selected_scenario" == scheme_missing ]]; then
+        printf '    Targets:\n        Logger-Package\n\n'
+      fi
+      printf '    Schemes:\n'
       if [[ "$selected_scenario" == scheme_failure_with_match ]]; then
-        echo Logger-Package
+        printf '        Logger-Package\n'
         return 65
       fi
-      [[ "$selected_scenario" != scheme_fallback ]] || { echo Logger; return; }
-      echo Logger-Package
+      case "$selected_scenario" in
+        scheme_fallback) printf '        Logger-Package-Example\n        Logger\n' ;;
+        scheme_missing|workspace_missing) printf '        Logger-Package-Example\n' ;;
+        workspace_platform) printf '        Logger-Package\n        Logger-iOS\n        Logger\n' ;;
+        workspace_package) printf '        Logger-iOS-Example\n        Logger\n        Logger-Package\n' ;;
+        workspace_fallback) printf '        Logger-iOS-Example\n        Logger\n' ;;
+        *) printf '        Logger-Package\n' ;;
+      esac
       ;;
     *-showdestinations)
       [[ "$selected_scenario" != discovery_failure ]] || return 65
@@ -132,15 +145,25 @@ check_selection() {
   fi
 }
 
-# Checks that scheme discovery propagates tool failure instead of choosing a fallback.
+# Checks which workspace and scheme discovery selects, or that it fails without exporting either.
 check_schemes() {
   local scenario="$1"
   local expected="$2"
   local directory="$scratch/$scenario"
   local actual
+  local expected_workspace=.
   local expected_scheme=Logger-Package
-  [[ "$scenario" != scheme_fallback ]] || expected_scheme=Logger
   mkdir -p "$directory/logs"
+  case "$scenario" in
+    workspace_*)
+      expected_workspace=Logger.xcworkspace
+      mkdir "$directory/$expected_workspace"
+      ;;
+  esac
+  case "$scenario" in
+    scheme_fallback|workspace_fallback) expected_scheme=Logger ;;
+    workspace_platform) expected_scheme=Logger-iOS ;;
+  esac
   if (
     cd "$directory"
     SCENARIO="$scenario" PACKAGE=Logger PLATFORM=iOS GITHUB_ENV="$directory/environment" \
@@ -151,9 +174,10 @@ check_schemes() {
     actual=$?
   fi
   if [[ "$expected" == success && "$actual" == 0 ]] &&
+    grep -Fxq "WORKSPACE=$expected_workspace" "$directory/environment" &&
     grep -Fxq "SCHEME=$expected_scheme" "$directory/environment"; then
     echo "PASS $scenario"
-  elif [[ "$expected" == failure && "$actual" != 0 ]]; then
+  elif [[ "$expected" == failure && "$actual" != 0 && ! -e "$directory/environment" ]]; then
     echo "PASS $scenario"
   else
     echo "FAIL $scenario: expected $expected, exit status $actual"
@@ -187,6 +211,11 @@ check_schemes scheme_success success
 check_schemes scheme_failure failure
 check_schemes scheme_failure_with_match failure
 check_schemes scheme_fallback success
+check_schemes scheme_missing failure
+check_schemes workspace_platform success
+check_schemes workspace_package success
+check_schemes workspace_fallback success
+check_schemes workspace_missing failure
 check_selection build_iOS success
 check_selection build_tvOS success
 check_selection build_watchOS success

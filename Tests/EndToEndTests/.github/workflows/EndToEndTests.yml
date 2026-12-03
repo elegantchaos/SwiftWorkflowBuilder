@@ -17,7 +17,7 @@ on:
 jobs:
   generated-workflows-current:
     name: Generated workflows are current
-    runs-on: macos-26
+    runs-on: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -69,20 +69,6 @@ jobs:
       setup-mode: "release"
       operation: "test"
 
-  iOS-swift62:
-    needs: generated-workflows-current
-    name: "iOS (Swift 6.2, Xcode matching Swift 6.2)"
-    uses: ./.github/workflows/EndToEndXcodeJob.yml
-    with:
-      package: "SwiftWorkflowBuilderEndToEnd"
-      platform: "iOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-26' }}"
-      swift-version: "6.2"
-      compiler-id: "swift62"
-      preferred-xcode-version: "26.3"
-      setup-mode: "xcode-release"
-      operation: "test"
-
   iOS-swift64:
     needs: generated-workflows-current
     name: "iOS (Swift 6.4, Xcode matching Swift 6.4)"
@@ -90,23 +76,11 @@ jobs:
     with:
       package: "SwiftWorkflowBuilderEndToEnd"
       platform: "iOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
-      preferred-xcode-version: "27.0"
+      preferred-xcode-version: "27.2"
       setup-mode: "xcode-release"
-      operation: "test"
-
-  macOS-swift62:
-    needs: generated-workflows-current
-    name: "macOS (Swift 6.2)"
-    uses: ./.github/workflows/EndToEndSwiftJob.yml
-    with:
-      platform: "macOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-26' }}"
-      swift-version: "6.2"
-      compiler-id: "swift62"
-      setup-mode: "release"
       operation: "test"
 
   macOS-swift64:
@@ -115,24 +89,10 @@ jobs:
     uses: ./.github/workflows/EndToEndSwiftJob.yml
     with:
       platform: "macOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
       setup-mode: "release"
-      operation: "test"
-
-  tvOS-swift62:
-    needs: generated-workflows-current
-    name: "tvOS (Swift 6.2, Xcode matching Swift 6.2)"
-    uses: ./.github/workflows/EndToEndXcodeJob.yml
-    with:
-      package: "SwiftWorkflowBuilderEndToEnd"
-      platform: "tvOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-26' }}"
-      swift-version: "6.2"
-      compiler-id: "swift62"
-      preferred-xcode-version: "26.3"
-      setup-mode: "xcode-release"
       operation: "test"
 
   tvOS-swift64:
@@ -142,26 +102,12 @@ jobs:
     with:
       package: "SwiftWorkflowBuilderEndToEnd"
       platform: "tvOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
-      preferred-xcode-version: "27.0"
+      preferred-xcode-version: "27.2"
       setup-mode: "xcode-release"
       operation: "test"
-
-  watchOS-swift62:
-    needs: generated-workflows-current
-    name: "watchOS (Swift 6.2, Xcode matching Swift 6.2)"
-    uses: ./.github/workflows/EndToEndXcodeJob.yml
-    with:
-      package: "SwiftWorkflowBuilderEndToEnd"
-      platform: "watchOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-26' }}"
-      swift-version: "6.2"
-      compiler-id: "swift62"
-      preferred-xcode-version: "26.3"
-      setup-mode: "xcode-release"
-      operation: "build"
 
   watchOS-swift64:
     needs: generated-workflows-current
@@ -170,9 +116,9 @@ jobs:
     with:
       package: "SwiftWorkflowBuilderEndToEnd"
       platform: "watchOS"
-      runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
+      runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
       swift-version: "6.4"
       compiler-id: "swift64"
-      preferred-xcode-version: "27.0"
+      preferred-xcode-version: "27.2"
       setup-mode: "xcode-release"
       operation: "build"

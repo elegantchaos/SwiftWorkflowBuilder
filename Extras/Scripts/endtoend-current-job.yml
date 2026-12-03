@@ -1,6 +1,6 @@
   generated-workflows-current:
     name: Generated workflows are current
-    runs-on: macos-26
+    runs-on: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}"
     steps:
       - name: Checkout
         uses: actions/checkout@v6

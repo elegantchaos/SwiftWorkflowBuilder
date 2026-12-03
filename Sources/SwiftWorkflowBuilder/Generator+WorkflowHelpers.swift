@@ -54,6 +54,7 @@ extension Generator {
 
         jobs:
           run:
+            if: \(runnerCondition(needsDestination: false))
             runs-on: ${{ inputs.runner }}
             steps:
         """
@@ -132,6 +133,7 @@ extension Generator {
 
         jobs:
           run:
+            if: \(runnerCondition(needsDestination: true))
             runs-on: ${{ inputs.runner }}
             steps:
         """
@@ -155,6 +157,16 @@ extension Generator {
 }
 
 extension Generator {
+  /// Allows custom runner input only on protected main pushes. A reusable workflow
+  /// can be called directly, so it must enforce this independently of its caller.
+  fileprivate func runnerCondition(needsDestination: Bool) -> String {
+    let hostedRunners = Platform.platforms
+      .filter { $0.needsDestination == needsDestination }
+      .flatMap { platform in Compiler.compilers.map { platform.hostedRunner(for: $0) } }
+    let allowedLabels = Set(hostedRunners).sorted().map(YAML.quoted).joined(separator: ",")
+    return "${{ (\(Platform.protectedMainPush)) || contains(fromJSON('[\(allowedLabels)]'), inputs.runner) }}"
+  }
+
   /// Generates checkout, diagnostics, and optional xcbeautify installation steps.
   fileprivate func commonJobStepsYAML(xcbeautifyCondition: String? = nil) -> String {
     let installXCBeautify =
@@ -506,23 +518,42 @@ extension Generator {
                 PLATFORM: ${{ inputs.platform }}
               run: |
                 WORKSPACE="$PACKAGE.xcworkspace"
-                if [[ ! -e "$WORKSPACE" ]]
+                SCHEME_CANDIDATES=("$PACKAGE-Package" "$PACKAGE")
+                if [[ -e "$WORKSPACE" ]]
                 then
-                  WORKSPACE="."
-                  if ! xcodebuild -workspace . -list > logs/schemes.log 2>&1
-                  then
-                    echo "::error::Unable to list package schemes."
-                    cat logs/schemes.log
-                    exit 1
-                  fi
-                  if grep -Fq "$PACKAGE-Package" logs/schemes.log
-                  then
-                    SCHEME="$PACKAGE-Package"
-                  else
-                    SCHEME="$PACKAGE"
-                  fi
+                  SCHEME_CANDIDATES=("$PACKAGE-$PLATFORM" "${SCHEME_CANDIDATES[@]}")
                 else
-                  SCHEME="$PACKAGE-$PLATFORM"
+                  WORKSPACE="."
+                fi
+
+                if ! xcodebuild -workspace "$WORKSPACE" -list > logs/schemes.log 2>&1
+                then
+                  echo "::error::Unable to list schemes for workspace $WORKSPACE."
+                  cat logs/schemes.log
+                  exit 1
+                fi
+
+                awk '
+                  /^[[:space:]]*Schemes:[[:space:]]*$/ { listing = 1; next }
+                  listing && /^        [^[:space:]]/ { print substr($0, 9); next }
+                  listing && NF { exit }
+                ' logs/schemes.log > logs/scheme-names.log
+
+                SCHEME=""
+                for candidate in "${SCHEME_CANDIDATES[@]}"
+                do
+                  if grep -Fxq -- "$candidate" logs/scheme-names.log
+                  then
+                    SCHEME="$candidate"
+                    break
+                  fi
+                done
+
+                if [[ -z "$SCHEME" ]]
+                then
+                  echo "::error::No matching scheme in workspace $WORKSPACE. Expected one of: ${SCHEME_CANDIDATES[*]}."
+                  cat logs/schemes.log
+                  exit 1
                 fi
                 {
                   echo "WORKSPACE=$WORKSPACE"

@@ -35,14 +35,13 @@ struct GeneratorTests {
       ])
   }
 
-  /// Apple-platform jobs use the `SWIFT_CI_MACOS_RUNNER` variable, except for fork pull
-  /// requests, and fall back to the compiler's hosted image.
+  /// Apple jobs use the configured runner on protected main pushes and otherwise use the hosted image.
   @Test
   func appleJobsUseConfiguredMacOSRunner() {
-    let repo = Repo(name: "testRepo", owner: "testOwner", platforms: [.iOS, .macOS], compilers: [.swift62])
+    let repo = Repo(name: "testRepo", owner: "testOwner", platforms: [.iOS, .macOS], compilers: [.swift64])
     let caller = generator.workflow(for: repo)
     let expected =
-      #"runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-26' }}""#
+      #"runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'xcode-27' }}""#
 
     #expect(caller.components(separatedBy: expected).count - 1 == 2)
   }
@@ -54,7 +53,19 @@ struct GeneratorTests {
     let caller = generator.workflow(for: repo)
 
     #expect(caller.contains(#"runner: "ubuntu-24.04""#))
-    #expect(!caller.contains("SWIFT_CI_MACOS_RUNNER"))
+    #expect(caller.contains("SWIFT_CI_MACOS_RUNNER") == false)
+  }
+
+  /// Reusable jobs accept custom runner labels only on protected main pushes.
+  @Test
+  func reusableJobsRestrictCustomRunnerLabels() throws {
+    let repo = Repo(name: "Example", owner: "Example", platforms: [.iOS, .macOS, .linux], compilers: [.swift64])
+    let swiftJob = try workflow(named: "SwiftWorkflowBuilderSwiftJob.yml", for: repo)
+    let xcodeJob = try workflow(named: "SwiftWorkflowBuilderXcodeJob.yml", for: repo)
+    let protectedPush = "if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected)"
+
+    #expect(swiftJob.contains(protectedPush + #" || contains(fromJSON('["macos-14","macos-15","macos-26","ubuntu-24.04","xcode-27"]'), inputs.runner) }}"#))
+    #expect(xcodeJob.contains(protectedPush + #" || contains(fromJSON('["macos-14","macos-15","macos-26","xcode-27"]'), inputs.runner) }}"#))
   }
 
   /// Workflow names are sanitized before being used as file paths.
@@ -122,7 +133,7 @@ struct GeneratorTests {
           uses: ./.github/workflows/SwiftWorkflowBuilderSwiftJob.yml
           with:
             platform: "macOS"
-            runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-14' }}"
+            runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-14' }}"
             swift-version: "5.10"
             compiler-id: "swift510"
             setup-mode: "release"
@@ -358,7 +369,7 @@ struct GeneratorTests {
       workflow.contains(
         """
         platform: "iOS"
-              runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-14' }}"
+              runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-14' }}"
               swift-version: "5.10"
               compiler-id: "swift510"
               preferred-xcode-version: "15.4"
@@ -369,7 +380,7 @@ struct GeneratorTests {
       workflow.contains(
         """
         platform: "watchOS"
-              runner: "${{ (!github.event.pull_request.head.repo.fork && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-14' }}"
+              runner: "${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected && vars.SWIFT_CI_MACOS_RUNNER) || 'macos-14' }}"
               swift-version: "5.10"
               compiler-id: "swift510"
               preferred-xcode-version: "15.4"
@@ -435,6 +446,8 @@ struct GeneratorTests {
 
     #expect(caller.contains("setup-mode: \"development\""))
     #expect(caller.contains("setup-mode: \"xcode-toolchain\""))
+    #expect(caller.contains("|| 'xcode-27' }}"))
+    #expect(caller.contains("xcode-version: \"27.2.0\""))
     #expect(caller.contains("toolchain-branch: \"development\""))
   }
 

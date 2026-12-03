@@ -51,6 +51,7 @@ on:
 
 jobs:
   run:
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected) || contains(fromJSON('["macos-14","macos-15","macos-26","xcode-27"]'), inputs.runner) }}
     runs-on: ${{ inputs.runner }}
     defaults:
       run:
@@ -151,23 +152,42 @@ jobs:
             PLATFORM: ${{ inputs.platform }}
           run: |
             WORKSPACE="$PACKAGE.xcworkspace"
-            if [[ ! -e "$WORKSPACE" ]]
+            SCHEME_CANDIDATES=("$PACKAGE-Package" "$PACKAGE")
+            if [[ -e "$WORKSPACE" ]]
             then
-              WORKSPACE="."
-              if ! xcodebuild -workspace . -list > logs/schemes.log 2>&1
-              then
-                echo "::error::Unable to list package schemes."
-                cat logs/schemes.log
-                exit 1
-              fi
-              if grep -Fq "$PACKAGE-Package" logs/schemes.log
-              then
-                SCHEME="$PACKAGE-Package"
-              else
-                SCHEME="$PACKAGE"
-              fi
+              SCHEME_CANDIDATES=("$PACKAGE-$PLATFORM" "${SCHEME_CANDIDATES[@]}")
             else
-              SCHEME="$PACKAGE-$PLATFORM"
+              WORKSPACE="."
+            fi
+
+            if ! xcodebuild -workspace "$WORKSPACE" -list > logs/schemes.log 2>&1
+            then
+              echo "::error::Unable to list schemes for workspace $WORKSPACE."
+              cat logs/schemes.log
+              exit 1
+            fi
+
+            awk '
+              /^[[:space:]]*Schemes:[[:space:]]*$/ { listing = 1; next }
+              listing && /^        [^[:space:]]/ { print substr($0, 9); next }
+              listing && NF { exit }
+            ' logs/schemes.log > logs/scheme-names.log
+
+            SCHEME=""
+            for candidate in "${SCHEME_CANDIDATES[@]}"
+            do
+              if grep -Fxq -- "$candidate" logs/scheme-names.log
+              then
+                SCHEME="$candidate"
+                break
+              fi
+            done
+
+            if [[ -z "$SCHEME" ]]
+            then
+              echo "::error::No matching scheme in workspace $WORKSPACE. Expected one of: ${SCHEME_CANDIDATES[*]}."
+              cat logs/schemes.log
+              exit 1
             fi
             {
               echo "WORKSPACE=$WORKSPACE"
