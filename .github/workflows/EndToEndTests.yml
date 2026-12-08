@@ -84,7 +84,8 @@ jobs:
       operation: "test"
 
   macOS-swift64:
-    needs: generated-workflows-current
+    needs: [generated-workflows-current, iOS-swift64]
+    if: ${{ !cancelled() && needs.generated-workflows-current.result == 'success' }}
     name: "macOS (Swift 6.4)"
     uses: ./.github/workflows/EndToEndSwiftJob.yml
     with:
@@ -96,7 +97,8 @@ jobs:
       operation: "test"
 
   tvOS-swift64:
-    needs: generated-workflows-current
+    needs: [generated-workflows-current, macOS-swift64]
+    if: ${{ !cancelled() && needs.generated-workflows-current.result == 'success' }}
     name: "tvOS (Swift 6.4, Xcode matching Swift 6.4)"
     uses: ./.github/workflows/EndToEndXcodeJob.yml
     with:
@@ -110,7 +112,8 @@ jobs:
       operation: "test"
 
   watchOS-swift64:
-    needs: generated-workflows-current
+    needs: [generated-workflows-current, tvOS-swift64]
+    if: ${{ !cancelled() && needs.generated-workflows-current.result == 'success' }}
     name: "watchOS (Swift 6.4, Xcode matching Swift 6.4)"
     uses: ./.github/workflows/EndToEndXcodeJob.yml
     with:

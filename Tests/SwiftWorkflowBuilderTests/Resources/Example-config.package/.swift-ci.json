@@ -15,6 +15,7 @@
     "test": true,
     "header": false,
     "firstlast": false,
+    "sequentialMacOSJobs": false,
     "uploadLogs": false,
     "postSlackNotification": false
 }
